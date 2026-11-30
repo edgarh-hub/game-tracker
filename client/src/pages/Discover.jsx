@@ -1,10 +1,25 @@
 import { useState, useEffect } from "react";
+
+const LIKED_STORAGE_KEY = "likedGames"; // this will allow me to like the games on the discover page so they go to the liked page. 
 function Discover() {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [likedGames, setLikedGames] = useState(() => {
+    try {
+      const saved = localStorage.getItem(LIKED_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return[]
+    }
+  }); // this block lets the liked games go into my sotarge so they show in the liked page. 
+
 
   const API_KEY = import.meta.env.VITE_RAWG_API_KEY; // my api key from RAWG
+  
+  useEffect(() => {
+    localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify(likedGames));
+  }, [likedGames]);
 
   const fetchGames = async (query = "") => {
     setLoading(true);
@@ -29,6 +44,25 @@ function Discover() {
   useEffect(() => {
     fetchGames();
   }, []);
+
+  const toggleLike = (game) => {
+    setLikedGames((prev) => {
+      const exists = prev.some((item) => item.id == game.id);
+      if (exists) {
+        return prev.filter((item) => item.id !== game.id);
+      }
+      return [
+        ...prev,
+        {
+          id: game.id,
+          name: game.name,
+          background: game.background_image,
+          genres: game.genres ? game.genres.map((g) => g.name).join(", ") : "",
+          rating: game.rating,
+        },
+      ];
+    });
+  };
 
   return (
     <div className="container py-5">
@@ -57,7 +91,9 @@ function Discover() {
         <div className="text-center text-white">Loading... please work...</div>
       ) : (
         <div className="row g-4">
-          {games.map((game) => (
+          {games.map((game) => {
+              const isLiked = likedGames.some((item) => item.id === game.id);
+              return (
             <div className="col-md-4 col-lg-3" key={game.id}>
               <div className="card h-100 bg-dark text-light border-secondary">
                 <img
@@ -73,6 +109,9 @@ function Discover() {
                     onClick={() => alert("added!")}
                   >
                     ❤️ Like
+              )
+            }
+
                   </button>
                 </div>
               </div>
