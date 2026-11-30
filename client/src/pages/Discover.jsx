@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-const LIKED_STORAGE_KEY = "likedGames"; // this will allow me to like the games on the discover page so they go to the liked page. 
+const LIKED_STORAGE_KEY = "likedGames"; // this will allow me to like the games on the discover page so they go to the liked page.
 function Discover() {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -10,13 +10,12 @@ function Discover() {
       const saved = localStorage.getItem(LIKED_STORAGE_KEY);
       return saved ? JSON.parse(saved) : [];
     } catch {
-      return[]
+      return [];
     }
-  }); // this block lets the liked games go into my sotarge so they show in the liked page. 
-
+  }); // this block lets the liked games go into my sotarge so they show in the liked page.
 
   const API_KEY = import.meta.env.VITE_RAWG_API_KEY; // my api key from RAWG
-  
+
   useEffect(() => {
     localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify(likedGames));
   }, [likedGames]);
@@ -47,7 +46,7 @@ function Discover() {
 
   const toggleLike = (game) => {
     setLikedGames((prev) => {
-      const exists = prev.some((item) => item.id == game.id);
+      const exists = prev.some((item) => item.id === game.id);
       if (exists) {
         return prev.filter((item) => item.id !== game.id);
       }
@@ -56,7 +55,7 @@ function Discover() {
         {
           id: game.id,
           name: game.name,
-          background: game.background_image,
+          background_image: game.background_image,
           genres: game.genres ? game.genres.map((g) => g.name).join(", ") : "",
           rating: game.rating,
         },
@@ -92,31 +91,32 @@ function Discover() {
       ) : (
         <div className="row g-4">
           {games.map((game) => {
-              const isLiked = likedGames.some((item) => item.id === game.id);
-              return (
-            <div className="col-md-4 col-lg-3" key={game.id}>
-              <div className="card h-100 bg-dark text-light border-secondary">
-                <img
-                  src={game.background_image}
-                  className="card-img-top"
-                  alt={game.name}
-                  style={{ height: "180px", objectFit: "cover" }}
-                />
-                <div className="card-body d-flex flex-column">
-                  <h5 className="card-title fs-6 fw-bold">{game.name}</h5>
-                  <button
-                    className="mt-auto btn btn-outline-light btn-sm"
-                    onClick={() => alert("added!")}
-                  >
-                    ❤️ Like
-              )
-            }
-
-                  </button>
+            const isLiked = likedGames.some((item) => item.id === game.id);
+            return (
+              <div className="col-md-4 col-lg-3" key={game.id}>
+                <div className="card h-100 bg-dark text-light border-secondary">
+                  <img
+                    src={game.background_image}
+                    className="card-img-top"
+                    alt={game.name}
+                    style={{ height: "180px", objectFit: "cover" }}
+                  />
+                  <div className="card-body d-flex flex-column">
+                    <h5 className="card-title fs-6 fw-bold">{game.name}</h5>
+                    <button
+                      type="button"
+                      className={`mt-auto btn btn-sm ${
+                        isLiked ? "btn-danger" : "btn-outline-light"
+                      }`}
+                      onClick={() => toggleLike(game)}
+                    >
+                      {isLiked ? "Liked" : "❤️ Like"}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
