@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import GameForm from "../components/GameForm";
 import GameList from "../components/GameList";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 function MyGames() {
   const [games, setGames] = useState([]);
   const [title, setTitle] = useState("");
@@ -8,7 +10,7 @@ function MyGames() {
   const [status, setStatus] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/games")
+    fetch(`${API_URL}/api/games`)
       .then((res) => res.json())
       .then((data) => setGames(data))
       .catch((err) => console.log(err));
@@ -16,9 +18,10 @@ function MyGames() {
 
   const addGame = async (e) => {
     e.preventDefault();
+    if (!title.trim()) return;
 
     try {
-      await fetch("http://localhost:3001/api/games", {
+      await fetch(`${API_URL}/api/games`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, genre, status }),
@@ -28,7 +31,7 @@ function MyGames() {
       setGenre("");
       setStatus("");
 
-      const res = await fetch("http://localhost:3001/api/games");
+      const res = await fetch(`${API_URL}/api/games`);
       const data = await res.json();
       setGames(data);
     } catch (err) {
@@ -36,11 +39,39 @@ function MyGames() {
     }
   };
 
+  const updateGame = async (id, updatedGame) => {
+    try {
+      await fetch(`${API_URL}/api/games/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedGame),
+      });
+
+      const res = await fetch(`${API_URL}/api/games`);
+      const data = await res.json();
+      setGames(data);
+    } catch (err) {
+      console.error("YO! You got an error updating the game G", err);
+    }
+  };
+
+  const deleteGame = async (id) => {
+    try {
+      await fetch(`${API_URL}/api/games/${id}`, {
+        method: "DELETE",
+      });
+
+      setGames((prev) => prev.filter((game) => game.id !== id));
+    } catch (err) {
+      console.error("Yo! you got an error deleting the game:", err);
+    }
+  };
+
   const clearDatabase = async () => {
     if (!window.confirm("Are you sure you want to clear all games?")) return;
 
     try {
-      await fetch("http://localhost:3001/api/games", {
+      await fetch(`${API_URL}/api/games`, {
         method: "DELETE",
       });
       setGames([]);
@@ -62,7 +93,12 @@ function MyGames() {
           setStatus={setStatus}
           addGame={addGame}
         />
-        <GameList games={games} clearDatabase={clearDatabase} />
+        <GameList
+          games={games}
+          clearDatabase={clearDatabase}
+          deleteGame={deleteGame}
+          updateGame={updateGame}
+        />
       </div>
     </div>
   );
